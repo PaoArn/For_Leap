@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Leap</title>
+    <style>
+        /* --- Base & Dark Ambient Background (Black-Purpleish) --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #05020a;
+            background-image: radial-gradient(circle at center, #160a24 0%, #05020a 85%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            perspective: 1200px;
+        }
+
+        /* --- Rising Endlessly Glowing Hearts (Big & Bright) --- */
+        .heart-particle {
+            position: absolute;
+            color: #ff7597;
+            pointer-events: none;
+            filter: drop-shadow(0 0 12px rgba(255, 117, 151, 0.9));
+            font-size: 2.2rem;
+            animation: floatUp linear infinite;
+            opacity: 0;
+            bottom: -60px;
+            z-index: 1;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.5; }
+            100% {
+                transform: translateY(-105vh) translateX(var(--drift)) rotate(var(--rotation));
+                opacity: 0;
+            }
+        }
+
+        /* --- Clean White Envelope Container --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 340px;
+            height: 230px;
+            background-color: #f0f0f5;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- 3D Flaps Layout --- */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; top: 0;
+            border-bottom: 115px solid #ffffff;
+            border-left: 170px solid #f9f9fb;
+            border-right: 170px solid #f9f9fb;
+            border-top: 115px solid transparent;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            z-index: 4;
+            filter: drop-shadow(0 -2px 5px rgba(0,0,0,0.04));
+            pointer-events: none;
+        }
+
+        /* Top Folding Flap */
+        .flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 170px solid transparent;
+            border-right: 170px solid transparent;
+            border-top: 120px solid #ffffff;
+            transform-origin: top center;
+            transition: transform 0.5s ease-in-out, z-index 0.2s ease;
+            z-index: 5;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.06));
+            pointer-events: none;
+        }
+
+        /* --- Perfect Center Heart Stamp Button --- */
+        .heart-stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5rem;
+            color: #ff3366;
+            filter: drop-shadow(0 0 15px rgba(255, 51, 102, 0.6));
+            z-index: 6;
+            transition: transform 0.4s ease, filter 0.4s ease, opacity 0.3s ease;
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 60px;
+            height: 60px;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        /* --- Final Message on Heart (New Styles) --- */
+        .heart-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            padding: 0 10px;
+            text-align: center;
+            color: #4a4a4a;
+            font-size: 1.1rem;
+            font-weight: 600;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease 0.4s, visibility 0.4s ease 0.4s;
+            z-index: 7;
+        }
+
+        /* --- Pure White Letter --- */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            width: 320px;
+            height: 210px;
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1), height 0.7s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- Typography & Spacing --- */
+        .letter h1 {
+            font-size: 1.4rem;
+            color: #111111;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .letter p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #333333;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        .letter .signature {
+            font-size: 0.9rem;
+            color: #ff3366;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* --- ACTIVE TRANSITION CLASSES --- */
+        .envelope-wrapper.open-flap {
+            transform: translateY(60px);
+        }
+        .envelope-wrapper.open-flap .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-wrapper.open-flap .heart-stamp {
+            transform: translate(-50%, -130px) scale(0.5);
+            opacity: 0;
+        }
+        .envelope-wrapper.open-flap .letter {
+            transform: translateY(-240px);
+            height: 280px;
+            z-index: 12;
+            opacity: 1;
+            pointer-events: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(255, 117, 151, 0.2);
+        }
+
+        /* State for the last click */
+        .envelope-wrapper.final-state .heart-stamp {
+            visibility: hidden;
+            opacity: 0;
+            transition-delay: 0s;
+        }
+
+        .envelope-wrapper.final-state .heart-message {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="handleEnvelopeClick()">
+        <div class="flap"></div>
+        
+        <div class="heart-stamp" id="stamp">♥</div>
+
+        <div class="heart-message" id="heart-msg">You're the best ever</div>
+        
+        <div class="letter">
+            <h1>To My Beautiful Leap,</h1>
+            <p id="letter-text">In a world full of temporary things, you are my favorite forever. Thank you for being my peace, my biggest smile, and the brightest part of every single day.</p>
+            <div class="signature">Yours Always forever ♥</div>
+        </div>
+    </div>
+
+    <script>
+        var clickCount = 0;
+
+        function handleEnvelopeClick() {
+            var envelope = document.getElementById('envelope');
+            var letterText = document.getElementById('letter-text');
+            
+            clickCount = clickCount + 1;
+
+            if (clickCount === 1) {
+                // Click 1: Opens Message 1
+                envelope.classList.add('open-flap');
+            } 
+            else if (clickCount === 2) {
+                // Click 2: Closes down
+                envelope.classList.remove('open-flap');
+                setTimeout(function() {
+                    letterText.innerText = "I just wanted to remind you how incredibly proud I am of you. No matter how stressful things get, you've got this, and I'll always be right here cheering you on.";
+                }, 500);
+            } 
+            else if (clickCount === 3) {
+                // Click 3: Opens Message 2
+                envelope.classList.add('open-flap');
+            }
+            else if (clickCount === 4) {
+                // Click 4: Closes down
+                envelope.classList.remove('open-flap');
+                setTimeout(function() {
+                    letterText.innerText = "Wait, there's one last thing I want you to know, tap again o sml";
+                }, 500);
+            }
+            else if (clickCount === 5) {
+                // Click 5: Opens up teaser letter 
+                envelope.classList.add('open-flap');
+            }
+            else if (clickCount === 6) {
+                // Click 6: Closes down cleanly to set up final text
+                envelope.classList.remove('open-flap');
+                setTimeout(function() {
+                    letterText.innerText = "I love you so much na o Leap ❤️❤️";
+                }, 500);
+            }
+            else if (clickCount === 7) {
+                // Click 7: Pops open beautifully with the final message!
+                envelope.classList.add('open-flap');
+            }
+            else if (clickCount === 8) {
+                // NEW Click 8: Letter goes back in and heart text appears
+                envelope.classList.remove('open-flap');
+                envelope.classList.add('final-state');
+                // No more clicks should trigger after this
+                envelope.removeAttribute("onclick");
+                envelope.style.cursor = "default";
+            }
+        }
+
+        /* --- Background Floating Engine --- */
+        var container = document.getElementById('hearts-container');
+        var symbols = ['♥', '💖', '💝', '💕'];
+
+        function spawnHeart() {
+            if (!container) return;
+
+            var element = document.createElement('div');
+            element.className = 'heart-particle';
+            element.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            element.style.left = (Math.random() * 100) + 'vw';
+            
+            var speed = (Math.random() * 6) + 6; 
+            element.style.animationDuration = speed + 's';
+            
+            var drift = (Math.random() * 160 - 80) + 'px';
+            var rotation = (Math.random() * 360) + 'deg';
+            element.style.setProperty('--drift', drift);
+            element.style.setProperty('--rotation', rotation);
+            
+            var scaleSize = (Math.random() * 0.5) + 0.9;
+            element.style.transform = 'scale(' + scaleSize + ')';
+
+            container.appendChild(element);
+
+            setTimeout(function() {
+                element.remove();
+            }, speed * 1000);
+        }
+
+        setInterval(spawnHeart, 500);
+    </script>
+</body>
+</html>
